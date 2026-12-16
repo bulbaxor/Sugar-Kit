@@ -26,7 +26,7 @@ random step: +1 -3 +1 -1 +1 -2 +2
   external data		shift ctrl D		[+]
 
 [edit]
-  settings		shift ctrl alt ,	[*] ctrl ,
+  settings		shift ctrl alt , tab Q	[*,+] ctrl ,
 
 cycle workspace
   next			shift ctrl right	[*] ctrl pageup # screen > [screen.workspace_cycle] [next]
@@ -229,7 +229,7 @@ Fix image as plane blend mode:
     unhide all		alt H			[+]
       select hidden	  dbl H			[*] alt H # reveal , show hidden
   ||
-  lock selection	L , dbl alt		[,+]
+  lock selection	L
   ||
   collection
     hide 1-10 (toggle)	alt 1-0			[*] shift 1-0 # hide collection 
@@ -251,17 +251,19 @@ tweak select					[-] C , B , ctrl drag RB , shift ctrl drag RB
   lasso		shift alt drag LB		[+]
     subtract	  shift ctrl alt drag LB	[+]
 
-select tool
+tool select
   set			drag LB
   extend		shift drag LB
   subtract		ctrl drag LB
   intersect		alt drag LB		[*] shift ctrl drag LB # * tool: select > [*.select_|box,circle,lasso|] mode:[intersect]
 
-[select]					[*] ctrl clk LB #* toggle:[v]
-  set			LB
-    extend (toggle)   	  shift LB
-  xray (menu)		alt LB
-    extend		  shift alt LB
+[select]
+  set by shape (cycle)	  clk LB
+    extend (toggle)   	    shift clk LB
+  set by pivot (no cycle) ctrl clk LB
+    extend/subtract	    shift ctrl LB  
+  set (list) xray 	  alt clk LB
+    extend (toggle)	    shift alt clk RB
   ||
   pattern (find)	ctrl F			[+]
   by type		shift T			[+]
@@ -278,9 +280,9 @@ select tool
       extend		  shift =		[*] shift ] # select hierarchy
 
 [object]
-  menu			clk RB			[*] RB # 3d->object/mesh/curve/node > [wm.call_menu] > RB [click]
+  context menu		clk RB	 		[*] RB # 3d->object/mesh/curve/node > [wm.call_menu] > RB [click]
   ||
-  add			shift A
+  [add]			shift A
     light		  ctrl clk RB		[x]
       at moved cursor	    shift ctrl clk RB	[x]
       strength (energy)	    E			[x]
@@ -293,7 +295,7 @@ select tool
       curve (bezier)	    Q 5			[x]
       lattice		    Q 6			[x]
       text		    Q 7			[x]
-      camera		    Q 0 , Q tab		[x,x]
+      camera		    Q 0 , Q space	[x,x]
   ||
   convert (menu)	shift ctrl C		[+]
     mesh (default)	  X C			[+]
@@ -360,13 +362,14 @@ display (type) 		ctrl `			[+]
   view			  ` LB			[*] `
       active (focus)	    space		[*] .
       hierarchy (default)   clk `		[_] home # [outliner.show_hierarchy]
-    collapse one	    1			[_] num - # hide one level [_] open
-    expand one	 	    2			[_] num + # hide one level [v] open
+    collapse one	    ctrl 1		[_] num - # hide one level [_] open
+    expand one	 	    ctrl 2		[_] num + # hide one level [v] open
   filters		shift `			[+]
 
 select
-  extend (toggle)	ctrl LB
-    range (keep active)   shift LB , shift ctrl LB
+  extend (toggle)	ctrl clk LB
+    range (keep active)   shift clk LB
+      	extend		    shift ctrl clk LB
     with children	  ctrl/shift dbl LB	[+]
 
 icon
@@ -421,31 +424,30 @@ actions
     to origin		    Q X			[+]
   coordinates		  Q RB			[+] wm.call_panel:[VIEW3D_PT_view3d_cursor]
 
-transform					[+,+] alt # [Y axis] , shift alt # [Y plane]
+transform					[+,+] alt X # [Y axis] , shift alt X # [Y plane]
   *confirm [execute]	enter , space
   *cancel		escape
+  *smooth	  	  shift
+  *snap/free		  ctrl
+  *axis (global)	  X, Y/alt X, Z
+    *exclude (-)	    shift
+    *local (*)	 	    dbl
   ||
   move (drag)		D , drag RB		[*,*] G , drag LB # 3d/uv/grease/mask > [transform.translate]
-    *smooth	  	  shift
-    *snap/free		  ctrl
-    *axis (global)	  X,Y/alt,Z
-      *exclude (-)	    shift
-      *local (*)	    dbl
     reset		  alt D			[*] alt G # object > clear location
     to cursor		  shift ctrl Q		[+]
     to active	  	  shift ctrl D		[+]
   scale			S
-    *axis		  X,Y/alt,Z
     reset		  alt S
   rotate		R
-    *axis		  X,Y/alt,Z
     reset		  alt R
 
 [tools]						
-  translate/transform	T			[+]
-    shown orientation	  dbl T			[+]
-    duplicate (no move)	  ctrl D		[+] 3d view tool: move > [object.duplicate]
-      linked		    ctrl alt D		[+] 3d view tool: move > [object.duplicate] linked:[v]
+  move (translate)	T			[+]
+    orientation		  dbl T			[+]
+    duplicate linked	  alt clk LB		[+] Generic Gizmo Maybe Drag > [object.duplicate] linked:[v] 
+      move along axis	    alt dbl LB		[+]  
+        cancel		      anymod space	[*] anymod RB # generic gizmo tweak modal map > [cancel]	
 
 object transform
   apply (menu)		ctrl A
@@ -537,7 +539,7 @@ Setup curve array:
 			  shift alt clk W	[+]
     bevel		  shift alt clk B 	[+]
     skin		  shift alt clk S 	[+]
-      resize		    ctrl A
+      resize (adjust)	    ctrl A
     solidify		  shift alt S F		[+]
     displace		  shift alt clk D 	[+]
     curve		  shift alt clk C 	[+]
@@ -604,8 +606,9 @@ keying set
 Disable uv stretch on mesh transform:
 - tool > options > [v] correct face attrs
 
-[mode]			1,2,3 			[-] ctrl V/E/F # [wm.call_menu] name:[mesh.VIEW3D_MT_edit_mesh_|vertices,edges,faces|]
+[mode]			1,2,3
   add		  	  shift 1,2,3		[-] ctrl 1-3, shift ctrl 1-3 # mesh/uv > select mode
+    menues		    shift ctrl 1/2/3	[*] ctrl V/E/F # [wm.call_menu] name:[mesh.VIEW3D_MT_edit_mesh_|vertices,edges,faces|]
 
 copy	  	  	ctrl C
 
@@ -616,17 +619,19 @@ copy	  	  	ctrl C
 [auto merge]
   auto merge		J			[+]
 
-[select]
-  path (between)	ctrl LB
-    fill		  shift ctrl LB
+[select]			
+  path (between)	ctrl clk LB
+    fill		  shift ctrl clk LB
   loop			alt LB
-  ring (parall. loop)	ctrl alt LB
-  add			shift LB
+    ring (parall. loop)	  ctrl alt LB
+  extend (add)		shift clk LB
     loop		  shift alt LB
-    ring		  shift ctrl alt LB
+      ring		    shift ctrl alt LB
+  target object (set)	 ctrl clk LB		[+] 
+    deselect		    ctrl dbl LB		[+]
   ||
   selected
-    similar (menu)	shift S			[*] shift G # select similar
+    similar (menu)	shift S				[*] shift G # select similar
     border edges	shift B			[+]
     inner region	ctrl R			[+]
   all 
@@ -651,7 +656,7 @@ copy	  	  	ctrl C
     deselect (hovered)    dbl L , alt W		[*,+] shift L # select linked [deselect]
 
 [mesh]
-  menu			clk RB			[*] RB # 3d->mesh > call menu > RB [click]
+  context menu		clk RB			[*] RB # 3d->mesh > call menu > RB [click]
   ||
   merge			
     menu		shift M			[*] M # merge
@@ -722,9 +727,7 @@ mesh transform
   randomise mesh	shift ctrl R		[+]
   warp			ctrl W			[+]
   ||
-  knife project		ctrl K , C LB		[+,+]
-    set target		  ctrl clk LB		[*] ctrl LB #* 3d > [view3d.select] [v]:object [v]:center [v]:deselect_nothing
-      deselect		    ctrl dbl LB		[+]
+  knife project (target) ctrl K , C LB		[+,+]
 
 tools/operations
   extrude (unrotated)	E
@@ -914,8 +917,8 @@ Lazy snap stroke to the end of the last stroke:
 - stroke > input samples [1->1024]
 
 brush
-  menu			  clk RB		[*] RB
-    settings		    alt S		[+]
+  context menu		  clk RB		[*] RB
+    settings		    S			[+]
       units (view/space)      alt U 		[+]
       softness/hardness	      alt Y		[+]
   select (menu)		  shift B		[+]
@@ -927,23 +930,22 @@ brush
     size +		  ]			[_] num = # view3d gesture circle [add]
   strength (effect)	shift E			[*] shift F # [wm.radial_control]
 
-[direction]
-  toggle [+/-]		ctrl alt clk LB	 	[+]
-
 [texture]
   select (menu)		shift T			[+]
     angle (rotation)	  alt R			[*] ctrl F
+
+[direction] +/-	    	ctrl alt dbl shift	[+]
 
 [stroke]		LB
   invert		  ctrl LB
   menu			  shift S		[+]
   ||
-  smooth (toggle)	shift ctrl clk LB  	[*] shift S # 3d->sculpt/vertex/weight/image > [wm.context_toggle] context:[tool_settings.|sculpt,vertex/weight/image_paint|.brush.use_smooth_stroke]
+  smooth (toggle)	shift ctrl dbl alt	[*] shift S # 3d->sculpt/vertex/weight/image > [wm.context_toggle] context:[tool_settings.|sculpt,vertex/weight/image_paint|.brush.use_smooth_stroke]
     radius		  R			[+]
   method					[-] E # context enum menu
-    line (toggle)	  alt clk LB		[+]
+    line (toggle)	  dbl alt		[+]
       *snap		    alt
-    curve (toggle)	  shift alt clk LB	[+]
+    curve (toggle)	  shift alt dbl ctrl	[+]
 
 paint curve
   draw (apply)   	enter , LB
@@ -966,12 +968,11 @@ paint curve
   set size		shift D			[*] R # sculpt.dyntopo_detail_size_edit 
     sample		  shift ctrl alt clk RB	[+] sculpt.sample_detail_size:[dyntopo] [-] shift alt D # sculpt.set_detail_size
   ||
-  slide relax (tweak)	W			[+]
-  simplify brush	alt D			[+]
+  density brush		alt D	#! fix		[+]
 
 [remesh]
   set size		shift R			[*] R # edit voxel size
-    sample (dyn/re)	  shift alt clk RB	[+] sculpt.sample_detail_size:[voxel] [-] S # sculpt.sample_color
+    sample (dyn/re)	  shift alt clk RB	[+] sculpt.sample_detail_size:[voxel]
     exact float		  shift alt R		[+]
   apply			ctrl R			[+]
     quadriflow (remesh)	  shift ctrl F		[+]
@@ -988,67 +989,65 @@ draw mask
     subtract		  shift ctrl alt drag RB [+]
 
 [mask]
-  brush			alt 1			[*] M # brush select [mask]
+  brush			alt 1	#! fix		[*] M # brush select [mask]
     *subtract		  ctrl
     *smooth		  shift
     lasso		  alt dbl 1		[+]
   ||
-  menu			Q LB			[*] A # mask edit
-  automask (for brush)  Q RB			[*] alt A # automasking
-  cavity (concave)	shift alt Q		[+]
+  menu			ctrl alt 1		[*] A # mask edit
+  automask (brush)  	Q RB			[*] alt A # automasking
+  cavity (concave)	shift ctrl Q		[+]
   ||
   fill			ctrl Q			[+]
-    clear		  ctrl dbl Q		[*] alt M # [paint.mask_flood_fill] mode:[value] value:[0.0]
+    clear		  Q LB 			[*] alt M # [paint.mask_flood_fill] mode:[value] value:[0.0]
     invert 		  alt Q			[*] ctrl I # [paint.mask_flood_fill] mode:[invert]
   ||
-  shrink [auto]		shift -			[+]
+  shrink [auto]		Q 1 			[x]
     by 1		  shift dbl ctrl	[x]
-  grow [auto]		shift =			[+]
+  grow [auto]		Q 2			[x]
     by 1		  shift dbl alt		[x]
-  decontrast [auto]	shift ctrl -		[+]
+  decontrast [auto]	Q 3			[x]
     by 1		  ctrl dbl shift	[x]
-  contrast [auto]	shift ctrl = , 		[+]
-			ctrl alt =		[+]
+  contrast [auto]	Q 4			[x]
     by 1		  ctrl dbl alt		[x]
-  sharpen [auto]	shift alt - , 		[+]
-			ctrl alt -		[+]
+  sharpen [auto]	Q 5			[x]
     by 1 		  alt dbl ctrl		[x]
-  smooth [auto] (blur)	shift alt =		[+]
+  smooth [auto] (blur)	Q 6			[x]
     by 1		  alt dbl shift		[x]
   ||
-  expand (geodesic)	ctrl Q			[*] shift A
-    *snap [fill]	  anymod alt		[*] anymod any ctrl
+  expand (geodesic)	shift Q			[*] shift A
+    *snap [fill]	  any ctrl , anymod S	[,+]
     *move start point	  space
     **geodesic		  1
       **topology	    2
         **diagonals	      3
-    normal		  shift ctrl Q		[*] shift alt A # [sculpt.expand] falloff:[normal]
+    normal		  shift alt Q		[*] shift alt A # [sculpt.expand] falloff:[normal]
   ||
-  extract (duplicate)	shift ctrl D		[+]
-  slice new (detach)	shift alt D		[+]
-  slice (delete)	shift ctrl X		[+]
-    no fill		  ctrl alt X		[+]
+  extract (duplicate)	shift ctrl D	#! fix	[+]
+  slice new (detach)	shift alt D	#! fix	[+]
+  slice (delete)	shift ctrl X	#! fix	[+]
+    no fill		  ctrl alt X	#! fix	[+]
 
 [face sets (areas)]
-  brush			alt 2			[+]
+  brush			alt 2	#! fix		[+]
     *add (hovered)	  ctrl
     *smooth		  shift
   ||
-  menu			A LB			[*] W # face sets edit
-  initialize (menu)	shift alt A		[+]
+  menu			ctrl alt 2		[*] alt W # face sets edit
+  initialize (menu)	shift ctrl A		[+]
   ||
-  fill/clear (visible)	ctrl dbl A		[+]
-    masked		  ctrl A		[+]
-    selected (mesh)	  ctrl W		[+]
+  clear (visible)	A LB			[+]
+    fill (masked)	  ctrl A		[+]
+      selected (mesh)	    ctrl W		[+]
       active group  	    ctrl G		{x}
-  randomize colors	alt A			[+]
+    randomize colors	  alt A			[+]
   ||
-  grow		  	alt =			[*] ctrl W # edit face set
-  shrink		alt -			[*] ctrl alt W # edit face set
+  grow		  	=			[*] ctrl W # edit face set
+    shrink		  -			[*] ctrl alt W # edit face set
   ||
-  expand (geodesic)	ctrl A			[*] shift W
+  expand (geodesic)	shift A			[*] shift W
     *overflow/intersect	  E
-    boundary		  shift ctrl A 		[*] shift alt W # [sculpt.expand] falloff:[boundary]
+    boundary		  shift alt A		[*] shift alt W # [sculpt.expand] falloff:[boundary]
   ||
   hide (hovered)	H			[*] shift H # face sets visibility [hide active]
     isolate		  shift H		[*] H # face sets visibility [toggle visibility]
@@ -1067,17 +1066,15 @@ trim/project
   line			alt X			[+]
     *snap	  	  ctrl
     *flip		  F
-    curve		  shift alt X		{x}
-      *togge mode	    tab
   lasso			ctrl X			[+]
 
 [modifiers]
   subdiv (level 1)	shift alt 1		[+]
-    multires/cycle	  shift dbl `-5		[*] ctrl 0-5 # subdivision  
+    multires/cycle	  shift dbl `-5		[*] alt 0-5 # subdivision  
 
 filters
-  tool			alt 4			[+] [wm.tool_set_by_id][builtin.mesh_filter]
-  commands
+  brush (tool)		alt 3			[+] [wm.tool_set_by_id][builtin.mesh_filter]
+  operations
     smooth		  shift alt S		[+]
     inflate (fatten)	  shift alt F		[+]
     sharpen (trim)	  shift alt T		[+]
@@ -1085,42 +1082,54 @@ filters
     relax face sets	  shift alt V		[+]
 
 symmetry		shift W			[+]
-  symmetrise (weld)	  shift alt W		[+]
+  symmetrize (weld)	  shift alt W		[+]
 
-[brushes/tools]
-  draw			1			[*] X # brush select
+[brushes/tools] 		#! fix
+  draw			1			[*] V # brush select
     draw sharp		  D			[+]
-    crease [sharp+pinch]  alt C			[*] shift C
-    curve		  shift alt C		{x}
+    crease [sharp+pinch]  alt C			[+]
+      crease polish	    shift C
+    curve (setup)	  shift alt C		{x}
   clay			2			[*] C
     clay strips		  C			[+]
+    clay thumb		  ctrl T		[+]
   inflate		I , alt F		[,+]
-  blob		  	alt B			[+]
-  layer			L , ctrl V		[,+]
+    blob		  B			[+]
+  layer			L , ctrl C		[,+]
   ||
-  smooth		S			[*#] shift S # brush select [smooth] [v]:toggle [v]:create
+  smooth		#! shift S		[*] S #* [activate brush asset] [v]:toggle
     *alt		  shift
   fill/deepen [‾▲‾,_▼_]	F			[+]
-    flatten [▲-▼-▲]	  3			[*] shift T
-  scrape [▼▼▼]		4			[+]
-    multiplane [-▼-]	  M , 5			[+,+] 
+    flatten [▲-▼-▲]	  3			[+] 
+    plateau		  U , shift V		[*]
+  scrape [▼▼▼]		4			[*] shift T
+    multiplane [-▼-]	  M , 5			[+,+]
+  trim			shift T			[+]
+    curve		  shift alt X		{x}
+      *togge mode	    tab
   ||
   grab			G			[+]
-    save silhouette      alt G			[+]
+      preserve silhouette   alt G		[+]
     elastic		  alt E			[+]
     snake hook		  K , ctrl E		[,+]
-    nudge [flat grab]	  N			[+]
+      pull		    ctrl V		[+]
   pinch	(move)		P , V			[,+]
-  thumb			alt T			[+]
-  rotate (warp)		alt W			[+]
+  twist			alt T			[+]
+  nudge [flat grab]	N			[+]
+  pose			6			[+]
+  thumb			alt B			[+]
+  boundary		ctrl B			[+]
+  ||
+  slide relax (wire)	W			[+]
+    relax pinch		  alt W			[+]
   ||
   transform (unmasked)	T			[+]
     !turn off paint curve
     *scale all axis (empty space) LB		[+]
-    shown orientation	  T LB			[+]
+    orientation		  dbl T			[+]
 
 pivot
-  to pointer surface	shift clk RB		[+]
+  to pointer surface	shift clk RB		[*] shift RB
   to unmasked		alt V			[+]
   to origin		alt dbl V		[+]
 
@@ -1146,7 +1155,7 @@ Enable texture masking:
 Use unified color across brushes:
 - tool > color > use unified color [icon]
 
-[slot]			shift alt tab , tab S	[+,x]
+[slot]			shift ctrl tab , tab S	[+,x]
 
 selection mask
   faces			1			[*] M # 3d->vertex/weight/image > [wm.context_toggle] context:[vertex_paint_object.data.use_paint_mask]
@@ -1173,11 +1182,12 @@ stencil texture
   reset			shift alt clk RB	[+]
 
 [color]
-  sample		shift drag LB		[*] S
-    for stencil/weight	  shift dbl LB		[+]
+  sample		shift drag LB		[*] shift X [-] shift X # sculpt > sculpt.sample_color
+    for stencil/weight    shift dbl LB		[+]
+    merged		  shift RB		[*] shift ctrl X
   ||
-  swap			shift X			[*] X # swap colors
-  reset (hovered)	alt X , backspace 	[+,] 
+  swap			shift X			[*] X # swap colors [-] X # sculpt > paint.brush_colors_flip
+  reset (hovered) [ui]	alt X , backspace 	[+,] 
   ||
   color palette		clk C 			{x}
 
@@ -1201,17 +1211,17 @@ stencil texture
   menu			shift Q			[+]
     toggle		  ctrl alt Q		[+]
 
-[tools]
+[brushes/tools]			#! fix
   draw			D			[+]
-  blur/soften		S			[+]
+  blur/soften		#! shift S		[+]
+    smooth		  shift alt LB		[*,*,*] shift LB
   smear	(move)		V			[+]
   ||
   average		alt V			[+]
   gradient		alt G			[+]
-    weight		  alt LB
   ||
   fill			F			[+]
-    set gradient colors	  ctrl G		{x}
+    gradient colors	  ctrl G		{x}
   ||
   clone			alt C			[+]
     target (cursor)	  ctrl LB
@@ -1249,8 +1259,8 @@ Select uv island border:
   new 			alt N , space tab	[,x]
   open (import)		alt O , space ctrl	[,x]
   ||
-  set active		shift ctrl tab , tab A	[+,x]
-  fake user (keep)	K , Z			[+,x]
+  set active		shift alt tab , tab A	[+,x]
+  fake user (keep)	K , clk Z		[+,x]
   pack *save (zip)	shift K , Z shift	[+,x]
     unpack		  alt K , Z alt		[+,x]
     all saved *global	  shift ctrl space	[+]
@@ -1327,9 +1337,7 @@ univ						{a}
   ||
   border (visible)	  shift B
 
-[select]		LB
-    *area		  alt
-  similar		shift S
+select
   all mesh		ctrl A			[+]
 
 2d-cursor (to pointer)	shift clk RB		[*] shift RB
@@ -1382,15 +1390,17 @@ select			LB
 			  ctrl Q 		[+] 
     next		  alt right , ] , 	[,*] shift backspace # next
 			  shift ctrl Q 		[+]
-||
-rename [F2]		ctrl R , enter		[+,+]
-execute/open		dbl LB
-  selected		  clk tab		[+]			  
-  cancel		  esc
-create (new)		shift ctrl C		[*] I # create new directory
-||
-refresh			R
-external		E			[+] [wm.call_menu] name:[FILEBROWSER_MT_operations_menu]
+
+files/folders
+  rename [F2]		ctrl R , enter		[+,+]
+  execute/open		dbl LB
+    selected		  clk tab		[+]			  
+    cancel		  esc
+  create (new)		shift ctrl C		[*] I # create new directory
+  ||
+  refresh		R
+  external		E			[+] [wm.call_menu] name:[FILEBROWSER_MT_operations_menu]
+  bookmark		ctrl B , B		[,+]
 
 ####################################################################################################
 ## SHADER EDITOR
@@ -1405,7 +1415,7 @@ Add displacement texture (silhouette):
   object (default)	  tab alt		[+]
   use nodes		  U			[+]
 
-[slot]			shift alt tab , tab S	[+,x]
+[slot]			shift ctrl tab , tab S	[+,x]
 
 fields [ui]
   change all selected	alt LB
@@ -1414,20 +1424,21 @@ fields [ui]
   reset to default	alt X
 
 [node]
-  move [drag]		D , drag LB , drag RB 	[*,,+] G # node.translate_attach
-    *attached/detached	  alt			[-,-] G , drag LB # transform.translate
+  move [drag]		D , drag LB , drag RB 	[*,+,+] G # transform.translate
+    *attached/detached	  alt			[-,-] G , drag LB # node.translate_attach
   ||
   detach [rip] (single)	alt drag RB		[*] alt drag LB # [node.move_detach_links]
     *attached/detached	  alt			[-] alt drag RB # [node.move_detach_links_release]
   ||
-  link [fill]		F
-    replace		  alt F			[*] shift F # make links [v]:replace
+  link [fill]		F			[*] J # make links
+    replace		  alt F			[*] shift J # make links [v]:replace
   ||
   duplicate		ctrl D			[*] shift D
     keep inputs		  shift ctrl D		[*#] [node.duplicate_move_keep_inputs] [v]:keep
     linked		  ctrl alt D		[*] alt D
   ||
-  mute (toggle)		M , dbl alt		[,x]
+  mute (toggle)		M , ctrl dbl alt	[,x]
+    hovered		  ctrl alt dbl LB	[+]
   delete		ctrl X , clk backspace	[*] X , delete # node > [node.delete]
     reconnect (hovered)   alt dbl LB		[*] ctrl X [-] ctrl delete # node > [node.delete_reconnect]
   ||
@@ -1447,7 +1458,9 @@ tweak select					[-] C , B
   lasso			shift alt LB		[*] ctrl alt LB
     subtract	  	  shift ctrl alt LB
 
-[select]		shift S			[*] shift ctrl G
+select
+  grouped		shift G
+    extend		  shift ctrl G
   same type next	=			[*] shift ]
     prev		  -			[*] shift [
   linked to (extend)	shift =			[*] shift L
@@ -1457,10 +1470,11 @@ origins/links
   detach link		ctrl drag LB
   ||
   add reroute [insert]	ctrl drag LB		[*] shift drag RB # [node.add_reroute]
+  mute/unmute		ctrl alt drag LB 	[*] ctrl alt drag RB # [node.links_mute]
   links cut [detele]	alt drag LB		[*] ctrl drag RB # node > [node.links_cut]
-  mute/unmute		ctrl alt drag LB	[*] ctrl alt drag RB # [node.links_mute]
 
-frame (block)		clk B			[*] ctrl J # node > join nodes [node.join]
+frame (block)		B LB			[*] ctrl J # node > join nodes [node.join]
+  named			  clk B			[*] F
   add to block		  ctrl B		[*] ctrl P # node > make parent [node.parent_set]
     detach 		    alt B		[*] alt P # node > detach nodes [node.detach]
 
@@ -1473,8 +1487,8 @@ node group		clk G			[*] ctrl G
 
 [add]
   menu			shift A
-    group		  shift alt space	[+]
-    reroute		  ctrl dbl LB		[+]
+    group		  shift alt space 	[+]
+    reroute		  dbl alt		[+]
   ||
   shader
     principal (bsdf) 	shift alt dbl ctrl	[+]
@@ -1482,8 +1496,10 @@ node group		clk G			[*] ctrl G
     background (world)	    shift alt B , 	[+]
 			    shift alt W		[+]
       add (mix)		      shift X A		[+]
-    volume		    shift alt V		[+]
-      scatter		      shift V S		[+]
+    volume (fog)	    shift alt V		[+]
+      scatter (clouds)	      shift V S		[+]
+    glass (aqua)	    shift alt G , 	[+]
+			    shift alt A		[+]
   input
     attribute		  shift `		[+]
       color attr	    shift clk C		[+]      
@@ -1550,8 +1566,8 @@ node wrangler		shift clk W		{b}
   principal setup	  shift ctrl T , 
 			  ctrl dbl shift	[x]
   ||
-  preview [switch active] alt dbl RB		[*] shift ctrl LB # [node.nw_preview_node]
-    in geometry		    alt dbl RB		[*] shift alt LB # [node.nw_preview_node] [v]:run
+  preview [switch active] shift alt LB		[-] shift ctrl LB
+    in geometry		    shift alt LB
     view output [local]     clk `		[*] O # node > [node.nw_link_out]
   switch type		  alt S			[*] shift S
   ||

@@ -17,35 +17,33 @@ import inspect
 
 # / LOG
 
-
-def C(*args):
-    for window in bpy.context.window_manager.windows:
-        screen = window.screen
-        for area in screen.areas:
+def log(*args, tabs=0, inDetail=None):
+    def print(*args):
+        for area in bpy.context.screen.areas:
             if area.type == 'CONSOLE':
-                override = {'window': window, 'screen': screen, 'area': area}
-                bpy.ops.console.scrollback_append(
-                    override, text=''.join(str(a) for a in args), type="OUTPUT")
+                with bpy.context.temp_override(area=area):
+                    bpy.ops.console.scrollback_append(
+                        text=''.join(str(a) for a in args), type="OUTPUT")
 
+    for arg in args:
+        argStr = str(arg)
 
-def CD(bpy_dict, tabs=0):
-    if not bpy_dict:
-        return
-    C('  ' * tabs, bpy_dict)
-    for attrKey in dir(bpy_dict):
-        C('  ' + '  ' * tabs, attrKey, ': ', getattr(bpy_dict, attrKey))
-    if not tabs:
-        C()
+        def printDict(arg, tabs):
+            print('  ' * tabs, arg)
+            for attrKey in dir(arg):
+                print('  ' + '  ' * tabs, attrKey, ': ', getattr(arg, attrKey))
+            if not tabs:
+                print()
 
-
-def CL(bpy_col, inDetail=False, nameContains=''):
-    if not bpy_col:
-        return
-    C(bpy_col)
-    for item in list(bpy_col):
-        if not nameContains or (nameContains and item.name and nameContains.lower() in item.name.lower()):
-            CD(item, 1) if inDetail else C('  ', item)
-    C()
+        if argStr.startswith('<bpy_struct') or type(arg) is dict:
+            print(arg) if inDetail == False else printDict(arg, tabs)
+        elif argStr.startswith('<bpy_collection') or type(arg) is list:
+            print(arg)
+            for item in list(arg):
+                printDict(item, 1) if inDetail else print('  ', item)
+            print()
+        else:
+            print(arg)
 
 
 # / PRIMITIVE/CLASSES
@@ -101,7 +99,7 @@ def buildNewActiveKeyconfig(name):
     # Remove old keyconfig if exists
     if kc:
         wmkcs.active = kc
-        bpy.ops.wm.keyconfig_preset_add(remove_active=True)
+        bpy.ops.wm.keyconfig_preset_remove()
     # Create new keyconfig
     bpy.ops.wm.keyconfig_preset_add(name=name)  # and set active
     kc = wmkcs.active
@@ -621,15 +619,6 @@ def isAreaUnderMousePointer(area, x, y):
     return inX and inY
 
 
-# / TOOL
-
-
-def setActiveToolInContext(tool=""):
-    if tool:
-        toolName = "builtin." + tool
-        bpy.ops.wm.tool_set_by_id(name=toolName)
-
-
 # / OBJECT
 
 
@@ -639,12 +628,6 @@ def findBpyObjectByName(name, col=None):
         if obj.name == name:
             return obj
     return None
-
-
-def selectObjectByName(name):
-    obj = findBpyObjectByName(name)
-    if obj:
-        obj.select_set(True)
 
 
 def getObjectCollection(obj):
@@ -872,7 +855,7 @@ def createCurveAndEditInContext(context, name="Curve", inFront=False, tool='draw
     context.collection.objects.link(curve)
 
     setActiveObjectInContext(context, curve, mode='EDIT')
-    setActiveToolInContext(tool=tool)
+    bpy.ops.wm.tool_set_by_id(name="builtin." + tool)  # set active tool
 
     return curve
 

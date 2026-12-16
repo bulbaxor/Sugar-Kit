@@ -74,7 +74,7 @@ def Hotkeys(isRegister):
         add('Mesh', MeshUseSelectPathAlongNonMainfoldToggleOperator.bl_idname,
             'LEFT_ALT DOUBLE_CLICK')
         add('Mesh', MeshSelectPathAlongNonMainfold.bl_idname,
-            'LEFTMOUSE ctrl')
+            'LEFTMOUSE ctrl CLICK')
 
         # Vertex Groups
         add('Mesh', VertexGroupRenamePanelOperator.bl_idname,
@@ -129,14 +129,14 @@ def Hotkeys(isRegister):
             'TAB SPACE')
         # Shading Set Active
         add('Node Editor', ShadingSetActiveMenuOperator.bl_idname,
-            'TAB shift ctrl')
+            'TAB shift alt')
         add('Node Editor', ShadingSetActiveMenuOperator.bl_idname,
             'A TAB')
         # Shading Fake User
         add('Node Editor', ShadingKeepFakeUserOperator.bl_idname,
             'K')
         add('Node Editor', ShadingKeepFakeUserOperator.bl_idname,
-            'Z')
+            'Z CLICK')
         # Shading/Image Make Single
         add('Image', ImageMakeSingleCopyOperator.bl_idname,
             'N shift alt')
@@ -1061,7 +1061,7 @@ class SculptTrimCurveModalOperator(bpy.types.Operator):
             setActiveObjectInContext(
                 context, self.target_obj, mode='SCULPT', delPrev=True)
         if code:
-            C(code)
+            log(code)
 
     def modal(self, context, event):
         global glob
@@ -1069,7 +1069,7 @@ class SculptTrimCurveModalOperator(bpy.types.Operator):
         # RUNNING_MODAL - direct call operator and restart loop
         try:
             #: If/elif fold level: 4
-            C(event.type, ": ", event.value)
+            log(event.type, ": ", event.value)
 
             isPen = not self.is_draw
             isInBetweenTools = True if self.has_entered_in_between_tools else False
@@ -1733,14 +1733,14 @@ class BrushRandomizeMovieTextureFrameOperator(bpy.types.Operator):
         elif context.mode == 'PAINT_TEXTURE':
             tex = context.tool_settings.sculpt.image_paint.mask_texture
 
-        # CD(tex)
+        log(tex)
         texImage = tex.image
 
-        # CD(texImage)
-        C(texImage.frame_duration)  # 8
-        C(texImage.name)  # Noise_blobs_1k.mkv
+        log(texImage)
+        log(texImage.frame_duration)  # 8
+        log(texImage.name)  # Noise_blobs_1k.mkv
 
-        CD(tex.image_user)
+        log(tex.image_user)
 
         return {'FINISHED'}
 

@@ -1,7 +1,7 @@
 import bpy
 import math
 import functools
-from .SugarUtils import C, CD, CL
+from .SugarUtils import log
 from .SugarUtils import (
     restoreDefaultKeymaps,
     buildNewActiveKeyconfig,
@@ -121,6 +121,8 @@ class BuildSugarKeyconfigOperator(bpy.types.Operator):
         # edit preferences
         add('Screen', 'screen.userpref_show',
             'COMMA shift ctrl alt')
+        add('Screen', 'screen.userpref_show',
+            'Q TAB', head=True)
 
         # cycle workspace
         for k, v in {'RIGHT_ARROW': 'NEXT', 'LEFT_ARROW': 'PREV'}.items():
@@ -279,7 +281,6 @@ class BuildSugarKeyconfigOperator(bpy.types.Operator):
             'Node Editor': 'NODE',
             'NLA Editor': 'NLA',
             'Sequencer': 'SEQUENCER',
-            'SequencerPreview': 'SEQUENCER_',
             'Clip': 'CLIP'
         }.items():
             add(kmn, {'wm.call_menu_pie': {'name': v + '_MT_view_pie'}},
@@ -340,7 +341,6 @@ class BuildSugarKeyconfigOperator(bpy.types.Operator):
             'Image Generic',
             'Node Generic',
             'NLA Generic',
-            'SequencerCommon',
             'Clip',
             'Spreadsheet Generic'
         ]:
@@ -358,7 +358,6 @@ class BuildSugarKeyconfigOperator(bpy.types.Operator):
             'Image Generic',
             'Node Generic',
             'File Browser',
-            'SequencerCommon',
             'Clip',
             'Spreadsheet Generic'
         ]:
@@ -376,7 +375,7 @@ class BuildSugarKeyconfigOperator(bpy.types.Operator):
             'LEFT_CTRL ACCENT_GRAVE', head=True)
 
         # gizmos
-        for kmn in ['3D View', 'Image', 'UV Editor', 'SequencerPreview']:
+        for kmn in ['3D View', 'Image', 'UV Editor']:
             add(kmn, {'wm.context_toggle': {'data_path': 'space_data.show_gizmo'}},
                 'COMMA alt', disableOld='ACCENT_GRAVE ctrl')
             for v in ['', ' DOUBLE_CLICK']:
@@ -402,7 +401,6 @@ class BuildSugarKeyconfigOperator(bpy.types.Operator):
             'Image',
             'Node Editor',
             'Sequencer',
-            'SequencerPreview'
         ]:
             add(kmn, {'wm.context_toggle': {'data_path': 'space_data.overlay.show_overlays'}},
                 'PERIOD alt', disableOld='Z shift alt')
@@ -447,7 +445,7 @@ class BuildSugarKeyconfigOperator(bpy.types.Operator):
             'PERIOD DOUBLE_CLICK', setKmiProps=lambda kmi: Keyprop.setType(kmi, 'SOLID'))
         add('3D View', {'wm.context_set_enum': {'data_path': 'space_data.shading.type'}},
             'Z alt DOUBLE_CLICK', setKmiProps=lambda kmi: Keyprop.setValue(kmi, 'SOLID'))
-        for kmn in ['Object Mode', 'Mesh', 'Curve', 'Sculpt']:
+        for kmn in ['Object Mode', 'Mesh', 'Curve', 'Sculpt', 'Vertex Paint']:
             add(kmn, {'wm.context_menu_enum': {'data_path': 'space_data.shading.color_type'}},
                 'COMMA shift alt')
             add(kmn, {'wm.context_menu_enum': {'data_path': 'space_data.shading.color_type'}},
@@ -498,7 +496,7 @@ class BuildSugarKeyconfigOperator(bpy.types.Operator):
             add(kmn, {'wm.context_menu_enum': {'data_path': 'scene.render.engine'}},
                 'RIGHTMOUSE TAB', head=True)
             add(kmn, {'wm.context_set_enum': {'data_path': 'scene.render.engine'}},
-                'E TAB', setKmiProps=lambda kmi: Keyprop.setValue(kmi, 'BLENDER_EEVEE'))
+                'E TAB', setKmiProps=lambda kmi: Keyprop.setValue(kmi, 'BLENDER_EEVEE_NEXT'))
             add(kmn, {'wm.context_set_enum': {'data_path': 'scene.render.engine'}},
                 'C TAB', setKmiProps=lambda kmi: Keyprop.setValue(kmi, 'CYCLES'))
         add('Object Mode', {'wm.context_toggle': {'data_path': 'scene.eevee.use_gtao'}},
@@ -564,7 +562,6 @@ class BuildSugarKeyconfigOperator(bpy.types.Operator):
             'File Browser Main': 'file.',
             'NLA Editor': 'nla.',
             'Sequencer': 'sequencer.',
-            'SequencerPreview': 'sequencer.',
             'Clip Editor': 'clip.'
         }.items():
             val = {'view3d.view_selected': {'use_all_regions': False}
@@ -585,7 +582,6 @@ class BuildSugarKeyconfigOperator(bpy.types.Operator):
             'Node Editor': 'node.view_all',
             'NLA Editor': 'nla.view_all',
             'Sequencer': 'sequencer.view_all',
-            'SequencerPreview': 'sequencer.view_all_preview',
             'Clip Editor': 'clip.view_all',
             'Clip Graph Editor': 'clip.graph_view_all',
             'Clip Dopesheet Editor': 'clip.dopesheet_view_all',
@@ -604,17 +600,15 @@ class BuildSugarKeyconfigOperator(bpy.types.Operator):
             'H shift')
 
         for kmn, v in {
-            'Grease Pencil Stroke Edit Mode': 'gpencil.reveal',
-            'Grease Pencil Stroke Paint Mode': 'gpencil.reveal',
             'Paint Face Mask (Weight, Vertex, Texture)': 'paint.face_vert_reveal',
             'Paint Vertex Selection (Weight, Vertex)': 'paint.face_vert_reveal',
             'Weight Paint': 'paint.face_vert_reveal',
             'Vertex Paint': 'paint.face_vert_reveal',
             'Image Paint': 'paint.face_vert_reveal',
             'Pose': 'pose.reveal',
+            'Mesh': {'mesh.reveal': {'select': True}},
             'Curve': {'curve.reveal': {'select': True}},
             'Sculpt': 'sculpt.reveal_all',
-            'Mesh': {'mesh.reveal': {'select': True}},
             'Armature': 'armature.reveal',
             'Metaball': 'mball.reveal_metaelems',
             'Particle': 'particle.reveal',
@@ -641,8 +635,6 @@ class BuildSugarKeyconfigOperator(bpy.types.Operator):
         for kmn in ['Object Mode', 'Outliner']:
             add(kmn, {'wm.context_toggle': {'data_path': 'object.hide_select'}},
                 'L')
-            add(kmn, {'wm.context_toggle': {'data_path': 'object.hide_select'}},
-                'LEFT_ALT DOUBLE_CLICK')
 
         for kmn in ['Pose', 'Object Mode']:
             for i, n in enumerate(NUMBERS):
@@ -666,6 +658,19 @@ class BuildSugarKeyconfigOperator(bpy.types.Operator):
             '3D View Tool: Tweak': 'view3d.',
             'Image Editor Tool: Uv, Tweak': 'uv.'
         }.items():
+            disable(kmn, {'view3d.select': {'deselect_all': True, 'select_passthrough': True}},
+                    'LEFTMOUSE')
+            disable(kmn, {'view3d.select': {'deselect_all': True}},
+                    'LEFTMOUSE CLICK')
+            disable(kmn, {'view3d.select': {'deselect_all': False, 'toggle': True}},
+                    'LEFTMOUSE shift')
+            add(kmn, {'paint.face_select_loop': {'select': True, 'extend': False}},
+                'LEFTMOUSE alt CLICK', disableOld='LEFTMOUSE alt')
+            add(kmn, {'paint.face_select_loop': {'select': True, 'extend': True}},
+                'LEFTMOUSE shift alt CLICK', disableOld='LEFTMOUSE shift alt')
+            add(kmn, {'paint.face_select_loop': {'select': False, 'extend': True}},
+                'LEFTMOUSE shift ctrl alt CLICK', disableOld='LEFTMOUSE shift ctrl alt')
+
             add(kmn, v + 'select_box',
                 'LEFTMOUSE CLICK_DRAG')
             add(kmn, v + 'select_box',
@@ -687,7 +692,7 @@ class BuildSugarKeyconfigOperator(bpy.types.Operator):
             add('View3D Gesture Circle', 'ADD', k + ' alt')
             add('View3D Gesture Circle', 'ADD', k + ' ctrl alt')
 
-        # select tools
+        # tool select
         for kmn, v in {
             '3D View Tool: Select ': 'view3d.',
             'Image Editor Tool: Uv, Select ': 'uv.',
@@ -705,8 +710,6 @@ class BuildSugarKeyconfigOperator(bpy.types.Operator):
                             'LEFTMOUSE alt CLICK_DRAG', disableOld='LEFTMOUSE shift ctrl CLICK_DRAG', exact=True)
 
         # select
-        add('3D View', {'view3d.select': {'center': True, 'object': True, 'toggle': True}},
-            'LEFTMOUSE ctrl CLICK', disableOld='LEFTMOUSE ctrl CLICK')
         add('Object Mode', 'object.select_pattern', 'F ctrl')
         add('Object Mode', 'object.select_by_type', 'T shift')
         add('Object Mode', 'object.select_random', 'R shift')
@@ -714,16 +717,13 @@ class BuildSugarKeyconfigOperator(bpy.types.Operator):
         for kmn, v in {
             'Markers': 'marker.',
             'Dopesheet': 'action.select_all',
-            'Grease Pencil Stroke Edit Mode': 'gpencil.',
-            'Grease Pencil Stroke Paint Mode': 'gpencil.',
-            'Grease Pencil Stroke Vertex Mode': 'gpencil.',
             'Paint Face Mask (Weight, Vertex, Texture)': 'paint.face_',
             'Paint Vertex Selection (Weight, Vertex)': 'paint.vert_',
             'Pose': 'pose.',
             'Object Mode': 'object.',
+            'Mesh': 'mesh.',
             'Curve': 'curve.',
             'Curves': 'curves.',
-            'Mesh': 'mesh.',
             'Armature': 'armature.',
             'Metaball': 'mball.',
             'Lattice': 'lattice.',
@@ -738,7 +738,6 @@ class BuildSugarKeyconfigOperator(bpy.types.Operator):
             'File Browser Main': 'file.',
             'NLA Editor': 'nla.',
             'Sequencer': 'sequencer.',
-            'SequencerPreview': 'sequencer.',
             'Clip Editor': 'clip.',
             'Clip Graph Editor': 'clip.graph_',  # _markers
             'Outliner': 'outliner.'
@@ -810,7 +809,7 @@ class BuildSugarKeyconfigOperator(bpy.types.Operator):
         add('Object Mode', 'object.add',
             'ZERO Q repeat', setKmiProps=lambda kmi: Keyprop.setType(kmi, 'CAMERA'), head=True)
         add('Object Mode', 'object.add',
-            'TAB Q repeat', setKmiProps=lambda kmi: Keyprop.setType(kmi, 'CAMERA'), head=True)
+            'SPACE Q repeat', setKmiProps=lambda kmi: Keyprop.setType(kmi, 'CAMERA'), head=True)
 
         add('Object Mode', 'object.convert',
             'C shift ctrl')
@@ -837,11 +836,10 @@ class BuildSugarKeyconfigOperator(bpy.types.Operator):
             'Property Editor': 'constraint.copy',
             'Markers': 'marker.duplicate',
             'Dopesheet': 'action.duplicate_move',
-            'Grease Pencil Stroke Edit Mode': 'gpencil.duplicate_move',
             'Object Mode': 'object.duplicate_move',
             'Outliner': 'object.duplicate',
-            'Curve': 'curve.duplicate_move',
             'Mesh': 'mesh.duplicate_move',
+            'Curve': 'curve.duplicate_move',
             'Armature': 'armature.duplicate_move',
             'Metaball': 'mball.duplicate_move',
             'Mask Editing': 'mask.duplicate_move',
@@ -867,7 +865,6 @@ class BuildSugarKeyconfigOperator(bpy.types.Operator):
 
         for kmn, v in {
             'Dopesheet': 'action.mirror',
-            'Grease Pencil Stroke Edit Mode': 'transform.mirror',
             '3D View': 'transform.mirror',
             'UV Editor': 'transform.mirror',
             'Graph Editor': 'graph.mirror',
@@ -888,10 +885,8 @@ class BuildSugarKeyconfigOperator(bpy.types.Operator):
             'Mask Editing': 'mask.delete',
             'Info': 'info.report_delete',
             'File Browser': 'file.delete',
-            'NLA Channels': 'nla.tracks_delete',
             'NLA Editor': 'nla.delete',
             'Sequencer': 'sequencer.delete',
-            'SequencerPreview': 'sequencer.delete',
             'Clip Editor': 'clip.delete_track',
             'Clip Graph Editor': 'clip.graph_delete_curve',
         }.items():
@@ -906,8 +901,6 @@ class BuildSugarKeyconfigOperator(bpy.types.Operator):
 
         for kmn, v in {
             'Dopesheet': 'DOPESHEET_MT_delete',
-            'Grease Pencil Stroke Edit Mode': 'VIEW3D_MT_edit_gpencil_delete',
-            'Grease Pencil Stroke Paint Mode': 'GPENCIL_MT_gpencil_draw_delete',
             'Armature': 'VIEW3D_MT_edit_armature_delete',
             'Graph Editor': 'GRAPH_MT_delete',
         }.items():
@@ -924,11 +917,6 @@ class BuildSugarKeyconfigOperator(bpy.types.Operator):
                     'BACK_SPACE CLICK', disableOld='DEL')
 
         for kmn, v in {
-            'Grease Pencil Stroke Edit Mode': 'gpencil.active_frames_delete_all',
-            'Grease Pencil Stroke Paint Mode': 'gpencil.active_frames_delete_all',
-            'Grease Pencil Stroke Sculpt Mode': 'gpencil.active_frames_delete_all',
-            'Grease Pencil Stroke Vertex Mode': 'gpencil.active_frames_delete_all',
-            'Grease Pencil Stroke Weight Mode': 'gpencil.active_frames_delete_all',
             'Object Mode': 'object.delete',  # 'use_global': True
             'Clip Editor': 'clip.delete_marker',
             'Clip Graph Editor': 'clip.graph_delete_knot',
@@ -1044,9 +1032,9 @@ class BuildSugarKeyconfigOperator(bpy.types.Operator):
         add('Outliner', 'outliner.show_hierarchy',
             'ACCENT_GRAVE CLICK')
         add('Outliner', {'outliner.show_one_level': {'open': False}},
-            'ONE')
+            'ONE ctrl')
         add('Outliner', {'outliner.show_one_level': {'open': True}},
-            'TWO')
+            'TWO ctrl')
         add('Outliner', {'wm.call_panel': {'name': 'OUTLINER_PT_filter'}},
             'ACCENT_GRAVE shift')
 
@@ -1103,7 +1091,6 @@ class BuildSugarKeyconfigOperator(bpy.types.Operator):
             'RIGHTMOUSE shift CLICK', disableOld='RIGHTMOUSE shift')
         for kmn, v in {
             'Dopesheet': 'DOPESHEET',
-            'Grease Pencil Stroke Edit Mode': 'GPENCIL',
             '3D View': 'VIEW3D',
             'Graph Editor': 'GRAPH',
             'NLA Editor': 'NLA'
@@ -1119,13 +1106,12 @@ class BuildSugarKeyconfigOperator(bpy.types.Operator):
 
         # transform
         add('Transform Modal Map', 'AXIS_Y',
-            'LEFT_ALT')
+            'X alt')
         add('Transform Modal Map', 'PLANE_Y',
-            'LEFT_ALT shift')
+            'X shift alt')
         for kmn in [
-            'Markers', 'Grease Pencil Stroke Edit Mode',
             '3D View', 'UV Editor', 'Mask Editing',
-            'Graph Editor', 'Node Editor', 'SequencerPreview',
+            'Graph Editor', 'Node Editor',
             'Clip Editor', 'Clip Graph Editor'
         ]:
             if kmn == 'Markers':
@@ -1158,11 +1144,12 @@ class BuildSugarKeyconfigOperator(bpy.types.Operator):
             'T')
         add('3D View', {'wm.context_menu_enum': {'data_path': 'scene.transform_orientation_slots[1].type'}},
             'T DOUBLE_CLICK')
-        for kmn in ['Move']:
-            add('3D View Tool: ' + kmn, 'object.duplicate',
-                'D ctrl')
-            add('3D View Tool: ' + kmn, {'object.duplicate': {'linked': True}},
-                'D ctrl alt')
+        add('Generic Gizmo Maybe Drag', {'object.duplicate': {'linked': True}},
+            'LEFTMOUSE alt CLICK')
+        add('Generic Gizmo Maybe Drag', 'gizmogroup.gizmo_tweak',
+            'LEFTMOUSE alt DOUBLE_CLICK')
+        add('Generic Gizmo Tweak Modal Map', 'CANCEL',
+            'SPACE any', disableOld='RIGHTMOUSE any')
 
         # object transform
         add('Object Mode', {'object.transform_apply': {'location': True, 'rotation': False, 'scale': False}},
@@ -1170,10 +1157,10 @@ class BuildSugarKeyconfigOperator(bpy.types.Operator):
         add('Object Mode', {'object.transform_apply': {'location': False, 'rotation': True, 'scale': True}},
             'A shift ctrl repeat')
 
-        for kmn in ['Grease Pencil Stroke Edit Mode', '3D View', 'Mask Editing']:
+        for kmn in ['3D View', 'Mask Editing']:
             add(kmn, 'transform.tosphere',
                 'T ctrl', disableOld='S shift alt')
-        for kmn in ['Grease Pencil Stroke Edit Mode', '3D View']:
+        for kmn in ['3D View', 'Mesh', 'Curve', 'Curves', 'Lattice', 'Point Cloud', 'Grease Pencil Edit Mode']:
             add(kmn, 'transform.bend',
                 'B ctrl', disableOld='W shift')
         add('3D View', 'transform.push_pull',
@@ -1214,7 +1201,6 @@ class BuildSugarKeyconfigOperator(bpy.types.Operator):
             '3D View': 'VIEW3D_MT_pivot_pie',
             'Graph Editor': 'GRAPH_MT_pivot_pie',
             'Image': 'IMAGE_MT_pivot_pie',
-            'SequencerPreview': 'SEQUENCER_MT_pivot_pie',
             'Clip Editor': 'CLIP_MT_pivot_pie'
         }.items():
             add(kmn, {'wm.call_menu_pie': {'name': v}},
@@ -1269,11 +1255,10 @@ class BuildSugarKeyconfigOperator(bpy.types.Operator):
         # proportional edit
         for kmn, v in {
             'Dopesheet': 'tool_settings.use_proportional_action',
-            'Grease Pencil Stroke Edit Mode': 'tool_settings.use_proportional_edit',
             'Object Mode': 'tool_settings.use_proportional_edit_objects',
+            'Mesh': 'tool_settings.use_proportional_edit',
             'Curve': 'tool_settings.use_proportional_edit',
             'Curves': 'tool_settings.use_proportional_edit',
-            'Mesh': 'tool_settings.use_proportional_edit',
             'Metaball': 'tool_settings.use_proportional_edit',
             'Lattice': 'tool_settings.use_proportional_edit',
             'Particle': 'tool_settings.use_proportional_edit',
@@ -1290,7 +1275,7 @@ class BuildSugarKeyconfigOperator(bpy.types.Operator):
             add(kmn, {'wm.call_menu_pie': {'name': 'VIEW3D_MT_proportional_editing_falloff_pie'}},
                 'LEFT_ALT shift DOUBLE_CLICK')
 
-            if kmn in ['Grease Pencil Stroke Edit Mode', 'Curve', 'Curves', 'Mesh', 'Metaball', 'UV Editor']:
+            if kmn in ['Mesh', 'Curve', 'Curves', 'Metaball', 'UV Editor']:
                 add(kmn, {'wm.context_toggle': {'data_path': 'tool_settings.use_proportional_connected'}},
                     'P alt', disableOld='O alt')
                 add(kmn, {'wm.context_toggle': {'data_path': 'tool_settings.use_proportional_connected'}},
@@ -1428,10 +1413,12 @@ class BuildSugarKeyconfigOperator(bpy.types.Operator):
                 disable(kmn, 'mesh.select_mode', n + ' ctrl')
                 disable(kmn, 'mesh.select_mode', n + ' shift ctrl')
 
-        for k, v in {
-            'V': 'vertices', 'E': 'edges', 'F': 'faces'
-        }.items():
-            disable('Mesh', 'wm.call_menu', k + ' ctrl')
+        add('Mesh', {'wm.call_menu': {'name': 'VIEW3D_MT_edit_mesh_vertices'}},
+            'ONE shift ctrl', disableOld='V ctrl')
+        add('Mesh', {'wm.call_menu': {'name': 'VIEW3D_MT_edit_mesh_edges'}},
+            'TWO shift ctrl', disableOld='E ctrl')
+        add('Mesh', {'wm.call_menu': {'name': 'VIEW3D_MT_edit_mesh_faces'}},
+            'THREE shift ctrl', disableOld='F ctrl')
 
         # symmetry
         for kmn in ['Object Mode', 'Mesh', 'Curve', 'Sculpt', 'Vertex Paint', 'Weight Paint', 'Image Paint']:
@@ -1448,6 +1435,10 @@ class BuildSugarKeyconfigOperator(bpy.types.Operator):
             'J')
 
         # select
+        add('Mesh', {'view3d.select': {'object': True, 'center': True, 'deselect_all': True}},
+            'LEFTMOUSE ctrl CLICK')
+        add('Mesh', {'view3d.select': {'object': True, 'center': True, 'deselect': True}},
+            'LEFTMOUSE ctrl DOUBLE_CLICK')
         for kmn, v in {
             'Mesh': {'wm.call_menu': {'name': 'VIEW3D_MT_edit_mesh_select_similar'}},
             'Curve': 'curve.select_similar',
@@ -1471,15 +1462,12 @@ class BuildSugarKeyconfigOperator(bpy.types.Operator):
 
         for kmn, v in {
             'Dopesheet': 'action.select_',
-            'Grease Pencil Stroke Edit Mode': 'gpencil.select_',
-            'Grease Pencil Stroke Sculpt Mode': 'gpencil.select_',
-            'Grease Pencil Stroke Vertex Mode': 'gpencil.select_',
             'Paint Face Mask (Weight, Vertex, Texture)': 'paint.face_select_',
             'Paint Vertex Selection (Weight, Vertex)': 'paint.vert_select_',
             'Object Mode': 'object.select_',
+            'Mesh': 'mesh.select_',
             'Curve': 'curve.select_',
             'Curves': 'curves.select_',
-            'Mesh': 'mesh.select_',
             'Armature': 'armature.select_',
             'Lattice': 'lattice.select_',
             'Particle': 'particle.select_',
@@ -1516,14 +1504,11 @@ class BuildSugarKeyconfigOperator(bpy.types.Operator):
                 k + ' W', head=True)
 
         for kmn, v in {
-            'Grease Pencil Stroke Edit Mode': 'gpencil.select_linked',
-            'Grease Pencil Stroke Sculpt Mode': 'gpencil.select_linked',
-            'Grease Pencil Stroke Vertex Mode': 'gpencil.select_linked',
             'Paint Face Mask (Weight, Vertex, Texture)': 'paint.face_select_linked',
             'Paint Vertex Selection (Weight, Vertex)': 'paint.vert_select_linked',
+            'Mesh': 'mesh.select_linked',
             'Curve': 'curve.select_linked',
             'Curves': 'curves.select_linked',
-            'Mesh': 'mesh.select_linked',
             'Armature': 'armature.select_linked',
             'Particle': 'particle.select_linked',
             'UV Editor': 'uv.select_linked',
@@ -1582,16 +1567,14 @@ class BuildSugarKeyconfigOperator(bpy.types.Operator):
             'Armature': 'armature.split',
             'UV Editor': 'uv.select_split',
             'NLA Editor': 'nla.split',
-            'Grease Pencil Stroke Edit Mode': 'gpencil.stroke_split'
         }.items():
             add(kmn, v, 'Q alt', disableOld='Y')
 
         for kmn, v in {
-            'Grease Pencil Stroke Edit Mode': 'gpencil.stroke_separate',
             'Mesh': 'mesh.separate',
+            'Curve': 'curve.separate',
             'Armature': 'armature.separate',
             'Node Editor': 'node.group_separate',
-            'Curve': 'curve.separate'
         }.items():
             add(kmn, v, 'J alt', disableOld='P')
         add('Sequencer', 'sequencer.images_separate', 'J alt', disableOld='Y')
@@ -1686,10 +1669,6 @@ class BuildSugarKeyconfigOperator(bpy.types.Operator):
             'W ctrl')
         add('Mesh', 'mesh.knife_project', 'K ctrl')
         add('Mesh', 'mesh.knife_project', 'LEFTMOUSE C')
-        add('Mesh', {'view3d.select': {'object': True, 'center': True, 'deselect_all': True}},
-            'LEFTMOUSE ctrl CLICK')
-        add('Mesh', {'view3d.select': {'object': True, 'center': True, 'deselect': True}},
-            'LEFTMOUSE ctrl DOUBLE_CLICK')
 
         # tools/operations
         add('Mesh', {'wm.call_menu': {'name': 'VIEW3D_MT_edit_mesh_extrude'}},
@@ -1727,7 +1706,7 @@ class BuildSugarKeyconfigOperator(bpy.types.Operator):
 
         add('Mesh', {'wm.tool_set_by_id': {'name': 'builtin.spin'}},
             'THREE alt repeat')
-        for kmn in ['Grease Pencil Stroke Edit Mode', '3D View', 'UV Editor', 'Mask Editing']:
+        for kmn in ['3D View', 'UV Editor', 'Mask Editing']:
             add(kmn, 'transform.shear',
                 'R alt', disableOld='S shift ctrl alt')
         add('Mesh', {'wm.tool_set_by_id': {'name': 'builtin.shear'}},
@@ -1921,10 +1900,6 @@ class BuildSugarKeyconfigOperator(bpy.types.Operator):
 
     @classmethod
     def addSculptHotkeys(cls):
-        # direction
-        add('Sculpt', {'wm.context_toggle_enum': {'data_path': 'tool_settings.sculpt.brush.direction'}},
-            'LEFTMOUSE ctrl alt CLICK', setKmiProps=lambda kmi: Keyprop.setContextToggleValues(kmi, 'ADD', 'SUBTRACT'))
-
         # brush
         for kmn, v in {
             'Sculpt': 'VIEW3D_PT_sculpt_context_menu',
@@ -1935,7 +1910,7 @@ class BuildSugarKeyconfigOperator(bpy.types.Operator):
             add(kmn, {'wm.call_panel': {'name': v}},
                 'RIGHTMOUSE CLICK', disableOld='RIGHTMOUSE')
             add(kmn, {'wm.call_panel': {'name': 'VIEW3D_PT_tools_brush_settings_advanced'}},
-                'S alt')
+                'S')
             add(kmn, {'wm.call_panel': {'name': 'VIEW3D_PT_tools_brush_select'}},
                 'B shift')
 
@@ -1948,7 +1923,6 @@ class BuildSugarKeyconfigOperator(bpy.types.Operator):
             'Sculpt': 'tool_settings.sculpt.brush',
             'Sculpt Curves': 'tool_settings.curves_sculpt.brush',
             'Weight Paint': 'tool_settings.weight_paint.brush',
-            'Image Editor Tool: Uv, Sculpt Stroke': 'tool_settings.uv_sculpt.brush'
         }.items():
             add(kmn, {'wm.radial_control': {
                 'data_path_primary': v + '.size',
@@ -1996,24 +1970,10 @@ class BuildSugarKeyconfigOperator(bpy.types.Operator):
                 'zoom_path': '',
                 'secondary_tex': True if kmn == 'Image Paint' else False}},
                 'E shift', disableOld='F shift')
-        for kmn, v in {
-            'Grease Pencil Stroke Paint Mode': 'tool_settings.gpencil_paint.brush',
-            'Grease Pencil Stroke Sculpt Mode': 'tool_settings.gpencil_sculpt_paint.brush',
-            'Grease Pencil Stroke Vertex Mode': 'tool_settings.gpencil_vertex_paint.brush',
-            'Grease Pencil Stroke Vertex (Draw)': 'tool_settings.gpencil_vertex_paint.brush',
-            'Grease Pencil Stroke Vertex (Blur)': 'tool_settings.gpencil_vertex_paint.brush',
-            'Grease Pencil Stroke Vertex (Average)': 'tool_settings.gpencil_vertex_paint.brush',
-            'Grease Pencil Stroke Vertex (Smear)': 'tool_settings.gpencil_vertex_paint.brush',
-            'Grease Pencil Stroke Vertex (Replace)': 'tool_settings.gpencil_vertex_paint.brush',
-            'Grease Pencil Stroke Weight Mode': 'tool_settings.gpencil_weight_paint.brush',
-            'Particle': 'tool_settings.particle_edit.brush',
-        }.items():
-            add(kmn, {'wm.radial_control': {'data_path_primary': v + '.size'}},
-                'E', disableOld='F')
-            if kmn != 'Grease Pencil Stroke Vertex (Replace)':
-                cmd = '.gpencil_settings.pen_strength' if kmn != 'Particle' else '.strength'
-                add(kmn, {'wm.radial_control': {'data_path_primary': v + cmd}},
-                    'E shift', disableOld='F shift')
+        add('Particle', {'wm.radial_control': {'data_path_primary': 'tool_settings.particle_edit.brush.size'}},
+            'E', disableOld='F')
+        add('Particle', {'wm.radial_control': {'data_path_primary': 'tool_settings.particle_edit.brush.strength'}},
+            'E shift', disableOld='F shift')
 
         add('Sculpt', {'wm.context_set_float': {'data_path': 'scene.tool_settings.sculpt.automasking_view_normal_falloff'}},
             'F ctrl alt', setKmiProps=lambda kmi: Keyprop.setValue(kmi, 0.0))
@@ -2036,6 +1996,10 @@ class BuildSugarKeyconfigOperator(bpy.types.Operator):
                 'image_id': v}},
                 'R alt', disableOld='F ctrl')
 
+        # direction
+        add('Sculpt', {'wm.context_toggle_enum': {'data_path': 'tool_settings.sculpt.brush.direction'}},
+            'LEFT_SHIFT ctrl alt DOUBLE_CLICK', setKmiProps=lambda kmi: Keyprop.setContextToggleValues(kmi, 'ADD', 'SUBTRACT'))
+
         # stroke
         for kmn, v in {
             'Sculpt': 'sculpt',
@@ -2047,16 +2011,16 @@ class BuildSugarKeyconfigOperator(bpy.types.Operator):
                 'S shift')
             # smooth
             add(kmn, {'wm.context_toggle': {'data_path': 'tool_settings.' + v + '.brush.use_smooth_stroke'}},
-                'LEFTMOUSE shift ctrl CLICK', disableOld='S shift')
+                'LEFT_ALT shift ctrl DOUBLE_CLICK', disableOld='S shift')
             add(kmn, {'wm.radial_control': {'data_path_primary': 'tool_settings.' + v + '.brush.smooth_stroke_radius'}},
                 'R')
             # method (space(default)/line/curve)
             disable(kmn, {'wm.context_menu_enum': {
                     'data_path': 'tool_settings.' + v + '.brush.stroke_method'}}, 'E')
             add(kmn, {'wm.context_toggle_enum': {'data_path': 'tool_settings.' + v + '.brush.stroke_method'}},
-                'LEFTMOUSE alt CLICK', setKmiProps=lambda kmi: Keyprop.setContextToggleValues(kmi, 'LINE', 'SPACE'))
+                'LEFT_ALT DOUBLE_CLICK', setKmiProps=lambda kmi: Keyprop.setContextToggleValues(kmi, 'LINE', 'SPACE'))
             add(kmn, {'wm.context_toggle_enum': {'data_path': 'tool_settings.' + v + '.brush.stroke_method'}},
-                'LEFTMOUSE shift alt CLICK', setKmiProps=lambda kmi: Keyprop.setContextToggleValues(kmi, 'CURVE', 'SPACE'))
+                'LEFT_CTRL shift alt DOUBLE_CLICK', setKmiProps=lambda kmi: Keyprop.setContextToggleValues(kmi, 'CURVE', 'SPACE'))
 
         # paint curve
         add('Paint Curve', {'paintcurve.select': {'toggle': True}},
@@ -2109,7 +2073,6 @@ class BuildSugarKeyconfigOperator(bpy.types.Operator):
             'RIGHTMOUSE shift alt CLICK', setKmiProps=lambda kmi: Keyprop.setMode(kmi, 'VOXEL'))
         add('Sculpt', {'wm.context_menu_enum': {'data_path': 'object.data.remesh_voxel_size'}},
             'R shift alt')
-        disable('Sculpt', 'sculpt.sample_color', 'S')
         add('Sculpt', 'object.voxel_remesh', 'R ctrl')
         add('Sculpt', 'object.quadriflow_remesh', 'F shift ctrl')
 
@@ -2140,51 +2103,47 @@ class BuildSugarKeyconfigOperator(bpy.types.Operator):
             'B ctrl')
 
         add('Sculpt', {'wm.call_menu_pie': {'name': 'VIEW3D_MT_sculpt_mask_edit_pie'}},
-            'LEFTMOUSE Q', disableOld='A', head=True)
+            'ONE ctrl alt', disableOld='A')
         add('Sculpt', {'wm.call_menu_pie': {'name': 'VIEW3D_MT_sculpt_automasking_pie'}},
             'RIGHTMOUSE Q', disableOld='A alt')
-        add('Grease Pencil Stroke Sculpt Mode', {'wm.call_menu_pie': {'name': 'VIEW3D_MT_sculpt_gpencil_automasking_pie'}},
-            'RIGHTMOUSE Q', disableOld='A ctrl alt')
         add('Sculpt', {'sculpt.mask_from_cavity': {'mix_factor': 2.0, 'factor': 1.0}},
-            'Q shift alt')
+            'Q shift ctrl')
 
         add('Sculpt', {'paint.mask_flood_fill': {'value': 0.0}},  # clear
-            'Q ctrl DOUBLE_CLICK', disableOld='M alt', setKmiProps=lambda kmi: Keyprop.setMode(kmi, 'VALUE'))
+            'LEFTMOUSE Q', disableOld='M alt', setKmiProps=lambda kmi: Keyprop.setMode(kmi, 'VALUE'), head=True)
         add('Sculpt', {'paint.mask_flood_fill': {'value': 1.0}},  # fill
-            'Q ctrl', setKmiProps=lambda kmi: Keyprop.setMode(kmi, 'VALUE'))
+            'Q ctrl', setKmiProps=lambda kmi: Keyprop.setMode(kmi, 'VALUE'), head=True)
         add('Sculpt', 'paint.mask_flood_fill',
             'Q alt', disableOld='I ctrl', setKmiProps=lambda kmi: Keyprop.setMode(kmi, 'INVERT'))
 
         for k, v in {
-            'MINUS shift': 'SHRINK',
+            'ONE Q': 'SHRINK',
             'LEFT_CTRL shift DOUBLE_CLICK': 'SHRINK',
-            'EQUAL shift': 'GROW',
+            'TWO Q': 'GROW',
             'LEFT_ALT shift DOUBLE_CLICK': 'GROW',
 
-            'MINUS shift ctrl': 'CONTRAST_DECREASE',
+            'THREE Q': 'CONTRAST_DECREASE',
             'LEFT_ALT ctrl DOUBLE_CLICK': 'CONTRAST_DECREASE',
-            'EQUAL shift ctrl': 'CONTRAST_INCREASE',
-            'EQUAL ctrl alt': 'CONTRAST_INCREASE',
+            'FOUR Q': 'CONTRAST_INCREASE',
             'LEFT_SHIFT ctrl DOUBLE_CLICK': 'CONTRAST_INCREASE',
 
-            'MINUS shift alt': 'SHARPEN',
-            'MINUS ctrl alt': 'SHARPEN',
+            'FIVE Q': 'SHARPEN',
             'LEFT_CTRL alt DOUBLE_CLICK': 'SHARPEN',
-            'EQUAL shift alt': 'SMOOTH',
+            'SIX Q': 'SMOOTH',
             'LEFT_SHIFT alt DOUBLE_CLICK': 'SMOOTH',
         }.items():
             isAuto = False if 'DOUBLE_CLICK' in k else True
             add('Sculpt', {'sculpt.mask_filter': {'auto_iteration_count': isAuto}},
-                k, setKmiProps=lambda kmi: Keyprop.setFilterType(kmi, v))
+                k, setKmiProps=lambda kmi: Keyprop.setFilterType(kmi, v), head=True)
 
         add('Sculpt', {'sculpt.expand': {'use_mask_preserve': True}},
             'Q shift', disableOld='A shift',
             setKmiProps=lambda kmi: Keyprop.setTargetAndFalloffType(kmi, 'MASK', 'GEODESIC'))
         add('Sculpt', {'sculpt.expand': {'use_mask_preserve': True}},
-            'Q shift ctrl', disableOld='A shift alt',
+            'Q shift alt', disableOld='A shift alt',
             setKmiProps=lambda kmi: Keyprop.setTargetAndFalloffType(kmi, 'MASK', 'NORMALS'))
         add('Sculpt Expand Modal', 'SNAP_TOGGLE',
-            'LEFT_ALT any', disableOld='LEFT_CTRL ANY')
+            'S any')
 
         add('Sculpt', {'mesh.paint_mask_extract': {'smooth_iterations': 0, 'add_solidify': False}},
             'D shift ctrl')
@@ -2199,12 +2158,12 @@ class BuildSugarKeyconfigOperator(bpy.types.Operator):
         add('Sculpt', {'wm.tool_set_by_id': {'name': 'builtin_brush.Draw Face Sets'}},
             'TWO alt')
         add('Sculpt', {'wm.call_menu_pie': {'name': 'VIEW3D_MT_sculpt_face_sets_edit_pie'}},
-            'LEFTMOUSE A', disableOld='W', head=True)
+            'TWO ctrl alt', disableOld='W alt')
         add('Sculpt', {'wm.call_menu': {'name': 'VIEW3D_MT_face_sets_init'}},
-            'A shift alt')
+            'A shift ctrl')
 
         add('Sculpt', 'sculpt.face_sets_create',
-            'A ctrl DOUBLE_CLICK', setKmiProps=lambda kmi: Keyprop.setMode(kmi, 'VISIBLE'))
+            'LEFTMOUSE A', setKmiProps=lambda kmi: Keyprop.setMode(kmi, 'VISIBLE'), head=True)
         add('Sculpt', 'sculpt.face_sets_create',
             'A ctrl', setKmiProps=lambda kmi: Keyprop.setMode(kmi, 'MASKED'))
         add('Sculpt', 'sculpt.face_sets_create',
@@ -2216,13 +2175,13 @@ class BuildSugarKeyconfigOperator(bpy.types.Operator):
             'A shift', disableOld='W shift',
             setKmiProps=lambda kmi: Keyprop.setTargetAndFalloffType(kmi, 'FACE_SETS', 'GEODESIC'))
         add('Sculpt', {'sculpt.expand': {'use_mask_preserve': False, 'use_modify_active': True}},
-            'A shift ctrl', disableOld='W shift alt',
+            'A shift alt', disableOld='W shift alt',
             setKmiProps=lambda kmi: Keyprop.setTargetAndFalloffType(kmi, 'FACE_SETS', 'BOUNDARY_FACE_SET'))
 
         add('Sculpt', 'sculpt.face_set_edit',
-            'EQUAL alt', disableOld='W ctrl', setKmiProps=lambda kmi: Keyprop.setMode(kmi, 'GROW'))
+            'EQUAL', disableOld='W ctrl', setKmiProps=lambda kmi: Keyprop.setMode(kmi, 'GROW'))
         add('Sculpt', 'sculpt.face_set_edit',
-            'MINUS alt', disableOld='W ctrl alt', setKmiProps=lambda kmi: Keyprop.setMode(kmi, 'SHRINK'))
+            'MINUS', disableOld='W ctrl alt', setKmiProps=lambda kmi: Keyprop.setMode(kmi, 'SHRINK'))
 
         add('Sculpt', 'sculpt.face_set_change_visibility',
             'H', disableOld='H shift', setKmiProps=lambda kmi: Keyprop.setMode(kmi, 'HIDE_ACTIVE'))
@@ -2250,11 +2209,11 @@ class BuildSugarKeyconfigOperator(bpy.types.Operator):
         for i, n in enumerate(INDEXES):
             if i < 6:
                 add('Sculpt', {'object.subdivision_set': {'level': i, 'relative': False}},
-                    (n if i else 'ACCENT_GRAVE') + ' shift DOUBLE_CLICK', disableOld=n + ' ctrl')  # multires (default) + cycle subdiv/multires
+                    (n if i else 'ACCENT_GRAVE') + ' shift DOUBLE_CLICK', disableOld=n + ' alt')  # multires (default) + cycle subdiv/multires
 
         # filters
         add('Sculpt', {'wm.tool_set_by_id': {'name': 'builtin.mesh_filter'}},
-            'FOUR alt')
+            'THREE alt')
         add('Sculpt', 'sculpt.mesh_filter',
             'S shift alt', setKmiProps=lambda kmi: Keyprop.setType(kmi, 'SMOOTH'))
         add('Sculpt', 'sculpt.mesh_filter',
@@ -2325,11 +2284,11 @@ class BuildSugarKeyconfigOperator(bpy.types.Operator):
         add('3D View Tool: Transform', 'transform.resize',
             'LEFTMOUSE')
         add('Sculpt', {'wm.context_menu_enum': {'data_path': 'scene.transform_orientation_slots[1].type'}},
-            'LEFTMOUSE T')
+            'T DOUBLE_CLICK')
 
         # pivot
         add('Sculpt', 'sculpt.set_pivot_position',
-            'RIGHTMOUSE shift CLICK', setKmiProps=lambda kmi: Keyprop.setMode(kmi, 'SURFACE'))
+            'RIGHTMOUSE shift CLICK', setKmiProps=lambda kmi: Keyprop.setMode(kmi, 'SURFACE'), disableOld='RIGHTMOUSE shift')
         add('Sculpt', 'sculpt.set_pivot_position',
             'V alt', setKmiProps=lambda kmi: Keyprop.setMode(kmi, 'UNMASKED'))
         add('Sculpt', 'sculpt.set_pivot_position',
@@ -2345,7 +2304,7 @@ class BuildSugarKeyconfigOperator(bpy.types.Operator):
     def addPaintHotkeys(cls):
         # slot
         add('Image Paint', {'wm.call_panel': {'name': 'VIEW3D_PT_slots_projectpaint'}},
-            'TAB shift alt')
+            'TAB shift ctrl')
         add('Image Paint', {'wm.call_panel': {'name': 'VIEW3D_PT_slots_projectpaint'}},
             'S TAB', head=True)
 
@@ -2452,15 +2411,22 @@ class BuildSugarKeyconfigOperator(bpy.types.Operator):
             'RIGHTMOUSE shift alt CLICK')
 
         # color
+        disable('Sculpt', 'sculpt.sample_color', 'X shift')
         for kmn in ['Vertex Paint', 'Image Paint']:
             add(kmn, 'paint.sample_color',
-                'LEFTMOUSE shift CLICK_DRAG', disableOld='S')
+                'LEFTMOUSE shift CLICK_DRAG', disableOld='X shift')
             add(kmn, 'paint.sample_color',
                 'LEFTMOUSE shift DOUBLE_CLICK')
-        add('Weight Paint', {'wm.tool_set_by_id': {'name': 'builtin.sample_weight'}},
-            'LEFTMOUSE shift DOUBLE_CLICK')
+            if kmn == 'Image Paint':
+                add(kmn, {'paint.sample_color': {'merged': True}},
+                    'RIGHTMOUSE shift', disableOld='X shift ctrl')
+        add('Weight Paint', 'paint.weight_sample',
+            'LEFTMOUSE shift DOUBLE_CLICK', disableOld='X shift')
+        add('Weight Paint', 'paint.weight_sample_group',
+            'RIGHTMOUSE shift', disableOld='X shift ctrl')
 
-        for kmn in ['Vertex Paint', 'Image Paint']:
+        disable('Sculpt', 'paint.brush_colors_flip', 'X')
+        for kmn in ['Vertex Paint', 'Image Paint', 'Grease Pencil Paint Mode', 'Grease Pencil Vertex Paint']:
             add(kmn, 'paint.brush_colors_flip',
                 'X shift', disableOld='X')
         add('User Interface', {'ui.reset_default_button': {'all': True}},
@@ -2484,7 +2450,7 @@ class BuildSugarKeyconfigOperator(bpy.types.Operator):
         add('Image Paint', {'wm.context_toggle': {'data_path': 'scene.tool_settings.image_paint.use_stencil_layer'}},
             'Q ctrl alt')
 
-        # tools
+        # brushes/tools
         for kmn in ['Weight Paint', 'Vertex Paint', 'Image Paint']:
             add(kmn, {'wm.tool_set_by_id': {'name': 'builtin_brush.Draw'}},
                 'D')
@@ -2495,6 +2461,14 @@ class BuildSugarKeyconfigOperator(bpy.types.Operator):
                 'S')
         add('Image Paint', {'wm.tool_set_by_id': {'name': 'builtin_brush.Soften'}},
             'S')
+
+        for k, v in {
+            'Vertex': 'vertex',
+            'Weight': 'weight',
+            'Image': 'image'
+        }.items():
+            add(k + ' Paint', 'paint.' + v + '_paint',
+                'LEFTMOUSE shift alt', disableOld='LEFTMOUSE shift', setKmiProps=lambda kmi: Keyprop.setMode(kmi, 'SMOOTH'))
 
         for kmn in ['Weight Paint', 'Vertex Paint']:
             add(kmn, {'wm.tool_set_by_id': {'name': 'builtin_brush.Average'}},
@@ -2694,6 +2668,7 @@ class BuildSugarKeyconfigOperator(bpy.types.Operator):
         add('File Browser', {'wm.context_toggle': {'data_path': 'space_data.params.use_filter'}},
             'ACCENT_GRAVE alt')
 
+        # select
         for kmn, v in {
             'Outliner': 'outliner',
             'File Browser Main': 'file'
@@ -2718,6 +2693,7 @@ class BuildSugarKeyconfigOperator(bpy.types.Operator):
         add('File Browser', 'file.next',
             'Q shift ctrl')
 
+        # files/folders
         add('File Browser', 'file.rename',
             'R ctrl')
         add('File Browser', 'file.rename',
@@ -2729,6 +2705,8 @@ class BuildSugarKeyconfigOperator(bpy.types.Operator):
 
         add('File Browser', {'wm.call_menu': {'name': 'FILEBROWSER_MT_operations_menu'}},
             'E')
+        add('File Browser', 'file.bookmark_add',
+            'B')
 
     @classmethod
     def addShaderHotkeys(cls):
@@ -2742,19 +2720,21 @@ class BuildSugarKeyconfigOperator(bpy.types.Operator):
 
         # slot
         add('Node Editor', {'wm.call_panel': {'name': 'NODE_PT_material_slots'}},
-            'TAB shift alt')
+            'TAB shift ctrl')
         add('Node Editor', {'wm.call_panel': {'name': 'NODE_PT_material_slots'}},
             'S TAB', head=True)
 
         # node
-        add('Node Editor', 'node.translate_attach',
+        add('Node Editor', 'transform.translate',
             'D', disableOld='G')
-        add('Node Editor', 'node.translate_attach',
+        add('Node Editor', 'transform.translate',
+            'LEFTMOUSE CLICK_DRAG')
+        add('Node Editor', 'transform.translate',
             'RIGHTMOUSE CLICK_DRAG')
-        disable('Node Editor', 'transform.translate',
+        disable('Node Editor', 'node.translate_attach',
                 'G')
-        disable('Node Editor', 'transform.translate',
-                'RIGHTMOUSE CLICK_DRAG')
+        disable('Node Editor', 'node.translate_attach',
+                'LEFTMOUSE CLICK_DRAG')
 
         add('Node Editor', 'node.select',
             'RIGHTMOUSE alt')
@@ -2763,13 +2743,17 @@ class BuildSugarKeyconfigOperator(bpy.types.Operator):
         disable('Node Editor', 'node.move_detach_links_release',
                 'RIGHTMOUSE alt CLICK_DRAG')
 
+        add('Node Editor', 'node.link_make',
+            'F', disableOld='J')
         add('Node Editor', {'node.link_make': {'replace': True}},
-            'F alt', disableOld='F shift')
+            'F alt', disableOld='J shift')
         add('Node Editor', {'node.duplicate_move_keep_inputs': {'keep_inputs': True}},
             'D shift ctrl', disableOld='D shift ctrl')
 
         add('Node Editor', 'node.mute_toggle',
-            'LEFT_ALT DOUBLE_CLICK')
+            'LEFT_ALT ctrl DOUBLE_CLICK')
+        add('Node Editor', 'node.mute_toggle',
+            'LEFTMOUSE ctrl alt DOUBLE_CLICK')
         add('Node Editor', 'node.delete',
             'X ctrl', disableOld='X')
         add('Node Editor', 'node.delete',
@@ -2800,8 +2784,6 @@ class BuildSugarKeyconfigOperator(bpy.types.Operator):
             'LEFTMOUSE shift alt CLICK_DRAG', disableOld='LEFTMOUSE ctrl alt CLICK_DRAG', setKmiProps=lambda kmi: Keyprop.setMode(kmi, 'ADD'))
 
         # select
-        add('Node Editor', 'node.select_grouped',
-            'S shift', disableOld='G shift ctrl')
         add('Node Editor', {'node.select_same_type_step': {'prev': False}},
             'EQUAL', disableOld='RIGHT_BRACKET shift')
         add('Node Editor', {'node.select_same_type_step': {'prev': True}},
@@ -2820,7 +2802,8 @@ class BuildSugarKeyconfigOperator(bpy.types.Operator):
             'LEFTMOUSE ctrl alt CLICK_DRAG', disableOld='RIGHTMOUSE ctrl alt CLICK_DRAG')
 
         # frame (block)
-        add('Node Editor', 'node.join', 'B CLICK', disableOld='J ctrl')
+        add('Node Editor', 'node.join', 'LEFTMOUSE B', disableOld='J ctrl')
+        add('Node Editor', 'node.join_named', 'B CLICK', disableOld='F')
         add('Node Editor', 'node.parent_set', 'B ctrl', disableOld='P ctrl')
         add('Node Editor', 'node.detach', 'B alt', disableOld='P alt')
 
@@ -2837,10 +2820,10 @@ class BuildSugarKeyconfigOperator(bpy.types.Operator):
             'TAB alt', disableOld='TAB ctrl')
 
         # add
-        add('Node Editor', {'wm.call_menu': {'name': 'NODE_MT_category_SH_NEW_GROUP'}},
+        add('Node Editor', {'wm.call_menu': {'name': 'NODE_MT_category_shader_group'}},
             'SPACE shift alt')
         add('Node Editor', {'node.add_node': {'use_transform': True}},
-            'LEFTMOUSE ctrl DOUBLE_CLICK', setKmiProps=lambda kmi: Keyprop.setType(kmi, 'NodeReroute'))
+            'LEFT_ALT DOUBLE_CLICK', setKmiProps=lambda kmi: Keyprop.setType(kmi, 'NodeReroute'))
         for k, v in {
             # shader
             'LEFT_CTRL alt DOUBLE_CLICK': 'ShaderNodeBsdfPrincipled',
@@ -2851,7 +2834,7 @@ class BuildSugarKeyconfigOperator(bpy.types.Operator):
             'V alt': 'ShaderNodeVolumePrincipled',
             'S V': 'ShaderNodeVolumeScatter',
             'G alt': 'ShaderNodeBsdfGlass',
-            'R alt': 'ShaderNodeBsdfGlass',
+            'A alt': 'ShaderNodeBsdfGlass',
             # input
             'ACCENT_GRAVE CLICK': 'ShaderNodeAttribute',
             'ONE CLICK': 'ShaderNodeValue',
@@ -2925,10 +2908,10 @@ class BuildSugarKeyconfigOperator(bpy.types.Operator):
 
     @classmethod
     def editOtherAddonsHotkeys(cls):
-        # CL(bpy.context.preferences.addons)
+        log(bpy.context.preferences.addons)
 
         # copy attrs {b}
-        if 'space_view3d_copy_attributes' in bpy.context.preferences.addons:
+        if 'bl_ext.blender_org.copy_attributes_menu' in bpy.context.preferences.addons:
             for kmn, v in {
                 'Pose': 'VIEW3D_MT_posecopypopup',
                 'Object Mode': 'VIEW3D_MT_copypopup'
@@ -2941,7 +2924,7 @@ class BuildSugarKeyconfigOperator(bpy.types.Operator):
                 'A shift alt', space='user')
 
         # bool tool {b}
-        if 'object_boolean_tools' in bpy.context.preferences.addons:
+        if 'bl_ext.blender_org.bool_tool' in bpy.context.preferences.addons:
             add('Object Mode', 'object.booltool_auto_difference',
                 'ONE DOUBLE_CLICK', space='user')
             add('Object Mode', 'object.booltool_auto_union',
@@ -2957,7 +2940,7 @@ class BuildSugarKeyconfigOperator(bpy.types.Operator):
                 'C', disableOld='I')
 
         # univ
-        if 'UniV' in bpy.context.preferences.addons:
+        if 'bl_ext.blender_org.univ' in bpy.context.preferences.addons:
             add('UV Editor', {'uv.univ_crop': {'axis': 0}},
                 'C alt repeat')
             add('UV Editor', {'uv.univ_fill': {'axis': 1}},
@@ -3009,10 +2992,13 @@ class BuildSugarKeyconfigOperator(bpy.types.Operator):
             add('Node Editor', 'node.nw_add_textures_for_principled',
                 'LEFT_SHIFT ctrl DOUBLE_CLICK', space='user')
             # preview
-            edit('Node Editor', {'node.nw_preview_node': {'run_in_geometry_nodes': False}},
-                 'RIGHTMOUSE alt DOUBLE_CLICK', oldHotkey='LEFTMOUSE shift ctrl')
-            edit('Node Editor', {'node.nw_preview_node': {'run_in_geometry_nodes': True}},
-                 'RIGHTMOUSE alt DOUBLE_CLICK', oldHotkey='LEFTMOUSE shift alt')
+            edit('Node Editor', {'node.connect_to_output': {'run_in_geometry_nodes': False}},
+                 'LEFTMOUSE shift alt CLICK', oldHotkey='LEFTMOUSE shift alt')
+            edit('Node Editor', {'node.connect_to_output': {'run_in_geometry_nodes': True}},
+                 'LEFTMOUSE shift alt CLICK', oldHotkey='LEFTMOUSE shift alt')
+            disable('Node Editor', 'node.connect_to_output',
+                    'LEFTMOUSE shift ctrl', space='user')
+
             edit('Node Editor', 'node.nw_link_out',
                  'ACCENT_GRAVE CLICK', oldHotkey='O')
             edit('Node Editor', {'wm.call_menu': {'name': 'NODE_MT_nw_switch_node_type_menu'}},

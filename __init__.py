@@ -8,10 +8,10 @@ from .src.kit.SugarUtils import getClassesFromFileModule
 bl_info = {
     "name": "Sugar Kit",
     "category": "Misc",
-    "description": "Features pack.",
+    "description": "Feature pack.",
     "author": "xor",
-    "version": (3, 0),  # major version == target Blender version
-    "blender": (3, 6),
+    "version": (4, 0),  # major version == target Blender version
+    "blender": (4, 5),
 }
 
 
